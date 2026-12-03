@@ -307,12 +307,20 @@ a { color: inherit; }
     if (e.key === "ArrowLeft") { e.preventDefault(); go(cur + 1); }
     if (e.key === "ArrowRight") { e.preventDefault(); go(cur - 1); }
   });
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (en.isIntersecting && en.intersectionRatio > 0.6) setCur(slides.indexOf(en.target));
+  var ticking = false;
+  track.addEventListener("scroll", function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var tr = track.getBoundingClientRect(), mid = tr.left + tr.width / 2, best = 0, bestD = Infinity;
+      slides.forEach(function (s, i) {
+        var r = s.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      setCur(best);
     });
-  }, { root: track, threshold: [0.6] });
-  slides.forEach(function (s) { io.observe(s); });
+  }, { passive: true });
 
   var msg = "חוברת חדשה מ-LightUp: 8 רעיונות קצרים לחנוכה, אחד לכל לילה 🕎";
   document.getElementById("share").href = "https://wa.me/?text=" + encodeURIComponent(msg + (SHARE_URL ? "\n" + SHARE_URL : "\nלהצטרפות לקהילה: https://forms.gle/Ru6tAp49hKuwQbc27"));
